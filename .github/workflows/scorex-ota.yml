@@ -1,0 +1,40 @@
+name: SCOREX OTA Update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-ota:
+    name: Publish Android OTA update
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout OTA runner
+        uses: actions/checkout@v4
+
+      - name: Checkout private SCOREX source
+        uses: actions/checkout@v4
+        with:
+          repository: chotobongramcricketleague-jpg/scorex-cricket-scoring
+          ref: work/scorex-protection-foundation
+          token: ${{ secrets.SCOREX_READ_TOKEN }}
+          path: scorex
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: scorex/package-lock.json
+
+      - name: Install dependencies
+        working-directory: scorex
+        run: npm ci
+
+      - name: Publish OTA update
+        working-directory: scorex
+        run: npx eas-cli update --channel preview --platform android --message "SCOREX OTA update" --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
